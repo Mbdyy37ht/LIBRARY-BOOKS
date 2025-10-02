@@ -41,6 +41,7 @@ func (s *Service) Register(ctx context.Context, name, email, password string) (*
 		Name:      name,
 		Email:     email,
 		Password:  string(hashedPassword),
+		Role:      RoleUser, // Default role adalah user
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
@@ -67,6 +68,41 @@ func (s *Service) Login(ctx context.Context, email, password string) (*User, err
 	// 2. Verify password
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
 		return nil, ErrInvalidCredentials
+	}
+
+	// Clear password before returning
+	user.ClearPassword()
+
+	return user, nil
+}
+
+// RegisterAdmin - business logic untuk register admin baru
+func (s *Service) RegisterAdmin(ctx context.Context, name, email, password string) (*User, error) {
+	// 1. Check if email already exists
+	existing, _ := s.repo.FindByEmail(ctx, email)
+	if existing != nil {
+		return nil, ErrEmailAlreadyExists
+	}
+
+	// 2. Hash password
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+
+	// 3. Create admin entity
+	user := &User{
+		Name:      name,
+		Email:     email,
+		Password:  string(hashedPassword),
+		Role:      RoleAdmin, // Role admin
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+
+	// 4. Save to database
+	if err := s.repo.Create(ctx, user); err != nil {
+		return nil, err
 	}
 
 	// Clear password before returning

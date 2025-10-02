@@ -6,7 +6,7 @@ import (
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
-    "github.com/rizkyalamsyah_dev/library-golang/config"
+	"github.com/rizkyalamsyah_dev/library-golang/config"
 )
 
 func NewMySQL(cfg *config.Config) (*sql.DB, error) {
@@ -44,9 +44,11 @@ func runMigrations(db *sql.DB) error {
 		name VARCHAR(255) NOT NULL,
 		email VARCHAR(255) NOT NULL UNIQUE,
 		password VARCHAR(255) NOT NULL,
+		role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
 		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 		updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-		INDEX idx_email (email)
+		INDEX idx_email (email),
+		INDEX idx_role (role)
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 	`
 

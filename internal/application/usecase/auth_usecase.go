@@ -3,9 +3,9 @@ package usecase
 import (
 	"context"
 
-"github.com/rizkyalamsyah_dev/library-golang/internal/application/dto"
-    "github.com/rizkyalamsyah_dev/library-golang/internal/domain/auth"
-    "github.com/rizkyalamsyah_dev/library-golang/pkg/jwt"
+	"github.com/rizkyalamsyah_dev/library-golang/internal/application/dto"
+	"github.com/rizkyalamsyah_dev/library-golang/internal/domain/auth"
+	"github.com/rizkyalamsyah_dev/library-golang/pkg/jwt"
 )
 
 type AuthUseCase struct {
@@ -33,6 +33,7 @@ func (uc *AuthUseCase) Register(ctx context.Context, req dto.RegisterRequest) (*
 		ID:        user.ID,
 		Name:      user.Name,
 		Email:     user.Email,
+		Role:      user.Role,
 		CreatedAt: user.CreatedAt,
 		UpdatedAt: user.UpdatedAt,
 	}
@@ -49,7 +50,7 @@ func (uc *AuthUseCase) Login(ctx context.Context, req dto.LoginRequest) (*dto.Lo
 	}
 
 	// Generate JWT token
-	token, err := uc.jwtService.GenerateToken(user.ID, user.Email)
+	token, err := uc.jwtService.GenerateToken(user.ID, user.Email, user.Role)
 	if err != nil {
 		return nil, err
 	}
@@ -61,9 +62,31 @@ func (uc *AuthUseCase) Login(ctx context.Context, req dto.LoginRequest) (*dto.Lo
 			ID:        user.ID,
 			Name:      user.Name,
 			Email:     user.Email,
+			Role:      user.Role,
 			CreatedAt: user.CreatedAt,
 			UpdatedAt: user.UpdatedAt,
 		},
+	}
+
+	return response, nil
+}
+
+// RegisterAdmin handles admin registration (only accessible by existing admin)
+func (uc *AuthUseCase) RegisterAdmin(ctx context.Context, req dto.RegisterAdminRequest) (*dto.UserResponse, error) {
+	// Call domain service to register admin
+	user, err := uc.authService.RegisterAdmin(ctx, req.Name, req.Email, req.Password)
+	if err != nil {
+		return nil, err
+	}
+
+	// Convert entity to DTO
+	response := &dto.UserResponse{
+		ID:        user.ID,
+		Name:      user.Name,
+		Email:     user.Email,
+		Role:      user.Role,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
 	}
 
 	return response, nil
@@ -80,6 +103,7 @@ func (uc *AuthUseCase) GetProfile(ctx context.Context, userID int64) (*dto.UserR
 		ID:        user.ID,
 		Name:      user.Name,
 		Email:     user.Email,
+		Role:      user.Role,
 		CreatedAt: user.CreatedAt,
 		UpdatedAt: user.UpdatedAt,
 	}

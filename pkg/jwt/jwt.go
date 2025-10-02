@@ -10,6 +10,7 @@ import (
 type Claims struct {
 	UserID int64  `json:"user_id"`
 	Email  string `json:"email"`
+	Role   string `json:"role"`
 	jwt.RegisteredClaims
 }
 
@@ -26,10 +27,11 @@ func NewJWTService(secretKey string, expireHours int) *JWTService {
 }
 
 // GenerateToken generates a new JWT token
-func (s *JWTService) GenerateToken(userID int64, email string) (string, error) {
+func (s *JWTService) GenerateToken(userID int64, email, role string) (string, error) {
 	claims := &Claims{
 		UserID: userID,
 		Email:  email,
+		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * time.Duration(s.expireHours))),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

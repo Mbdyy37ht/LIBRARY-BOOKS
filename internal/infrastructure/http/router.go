@@ -52,5 +52,13 @@ func (r *Router) Setup() *gin.Engine {
 		protectedRoutes.GET("/profile", r.authHandler.GetProfile)
 	}
 
+	// Admin routes (require admin role)
+	adminRoutes := api.Group("/admin")
+	adminRoutes.Use(r.authMiddleware.Authenticate())
+	adminRoutes.Use(r.authMiddleware.RequireAdmin())
+	{
+		adminRoutes.POST("/register", r.authHandler.RegisterAdmin)
+	}
+
 	return r.engine
 }

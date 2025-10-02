@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-    "github.com/rizkyalamsyah_dev/library-golang/internal/domain/auth"
+	"github.com/rizkyalamsyah_dev/library-golang/internal/domain/auth"
 )
 
 type AuthRepository struct {
@@ -16,9 +16,9 @@ func NewAuthRepository(db *sql.DB) auth.Repository {
 }
 
 func (r *AuthRepository) Create(ctx context.Context, user *auth.User) error {
-	query := `INSERT INTO users (name, email, password) VALUES (?, ?, ?)`
+	query := `INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)`
 
-	result, err := r.db.ExecContext(ctx, query, user.Name, user.Email, user.Password)
+	result, err := r.db.ExecContext(ctx, query, user.Name, user.Email, user.Password, user.Role)
 	if err != nil {
 		return err
 	}
@@ -33,7 +33,7 @@ func (r *AuthRepository) Create(ctx context.Context, user *auth.User) error {
 }
 
 func (r *AuthRepository) FindByID(ctx context.Context, id int64) (*auth.User, error) {
-	query := `SELECT id, name, email, password, created_at, updated_at FROM users WHERE id = ?`
+	query := `SELECT id, name, email, password, role, created_at, updated_at FROM users WHERE id = ?`
 
 	user := &auth.User{}
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
@@ -41,6 +41,7 @@ func (r *AuthRepository) FindByID(ctx context.Context, id int64) (*auth.User, er
 		&user.Name,
 		&user.Email,
 		&user.Password,
+		&user.Role,
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)
@@ -56,7 +57,7 @@ func (r *AuthRepository) FindByID(ctx context.Context, id int64) (*auth.User, er
 }
 
 func (r *AuthRepository) FindByEmail(ctx context.Context, email string) (*auth.User, error) {
-	query := `SELECT id, name, email, password, created_at, updated_at FROM users WHERE email = ?`
+	query := `SELECT id, name, email, password, role, created_at, updated_at FROM users WHERE email = ?`
 
 	user := &auth.User{}
 	err := r.db.QueryRowContext(ctx, query, email).Scan(
@@ -64,6 +65,7 @@ func (r *AuthRepository) FindByEmail(ctx context.Context, email string) (*auth.U
 		&user.Name,
 		&user.Email,
 		&user.Password,
+		&user.Role,
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)
@@ -79,9 +81,9 @@ func (r *AuthRepository) FindByEmail(ctx context.Context, email string) (*auth.U
 }
 
 func (r *AuthRepository) Update(ctx context.Context, user *auth.User) error {
-	query := `UPDATE users SET name = ?, email = ?, password = ? WHERE id = ?`
+	query := `UPDATE users SET name = ?, email = ?, password = ?, role = ? WHERE id = ?`
 
-	_, err := r.db.ExecContext(ctx, query, user.Name, user.Email, user.Password, user.ID)
+	_, err := r.db.ExecContext(ctx, query, user.Name, user.Email, user.Password, user.Role, user.ID)
 	return err
 }
 

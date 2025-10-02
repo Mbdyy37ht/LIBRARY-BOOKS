@@ -75,6 +75,32 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	response.SuccessGin(c, http.StatusOK, "login successful", result)
 }
 
+// RegisterAdmin handles POST /api/admin/register (admin only)
+func (h *AuthHandler) RegisterAdmin(c *gin.Context) {
+	var req dto.RegisterAdminRequest
+
+	// Bind JSON request
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.ErrorGin(c, http.StatusBadRequest, "invalid request body", err.Error())
+		return
+	}
+
+	// Validate request
+	if err := h.validator.Validate(&req); err != nil {
+		response.ErrorGin(c, http.StatusBadRequest, "validation failed", err.Error())
+		return
+	}
+
+	// Call use case
+	admin, err := h.authUseCase.RegisterAdmin(c.Request.Context(), req)
+	if err != nil {
+		response.ErrorGin(c, http.StatusBadRequest, "admin registration failed", err.Error())
+		return
+	}
+
+	response.SuccessGin(c, http.StatusCreated, "admin registered successfully", admin)
+}
+
 // GetProfile handles GET /api/auth/profile (protected route)
 func (h *AuthHandler) GetProfile(c *gin.Context) {
 	// Get user ID from context (set by auth middleware)
