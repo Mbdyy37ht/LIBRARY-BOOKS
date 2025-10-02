@@ -60,7 +60,6 @@ func main() {
 	fmt.Println("   POST   http://localhost:8080/api/auth/register")
 	fmt.Println("   POST   http://localhost:8080/api/auth/login")
 	fmt.Println("   GET    http://localhost:8080/api/auth/profile (Protected)")
-	fmt.Println("   POST   http://localhost:8080/api/admin/register (Admin Only)")
 	fmt.Println("   GET    http://localhost:8080/health")
 
 	if err := engine.Run(addr); err != nil {

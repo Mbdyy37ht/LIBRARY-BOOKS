@@ -71,27 +71,6 @@ func (uc *AuthUseCase) Login(ctx context.Context, req dto.LoginRequest) (*dto.Lo
 	return response, nil
 }
 
-// RegisterAdmin handles admin registration (only accessible by existing admin)
-func (uc *AuthUseCase) RegisterAdmin(ctx context.Context, req dto.RegisterAdminRequest) (*dto.UserResponse, error) {
-	// Call domain service to register admin
-	user, err := uc.authService.RegisterAdmin(ctx, req.Name, req.Email, req.Password)
-	if err != nil {
-		return nil, err
-	}
-
-	// Convert entity to DTO
-	response := &dto.UserResponse{
-		ID:        user.ID,
-		Name:      user.Name,
-		Email:     user.Email,
-		Role:      user.Role,
-		CreatedAt: user.CreatedAt,
-		UpdatedAt: user.UpdatedAt,
-	}
-
-	return response, nil
-}
-
 // GetProfile gets user profile by ID
 func (uc *AuthUseCase) GetProfile(ctx context.Context, userID int64) (*dto.UserResponse, error) {
 	user, err := uc.authService.GetUserByID(ctx, userID)
