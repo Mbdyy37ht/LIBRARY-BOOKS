@@ -9,25 +9,27 @@ import (
 )
 
 type Router struct {
-	engine         *gin.Engine
-	authHandler    *handler.AuthHandler
-	authMiddleware *middleware.AuthMiddleware
+	engine          *gin.Engine
+	authHandler     *handler.AuthHandler
+	categoryHandler *handler.CategoryHandler
+	authMiddleware  *middleware.AuthMiddleware
 }
 
-func NewRouter(authHandler *handler.AuthHandler, authMiddleware *middleware.AuthMiddleware) *Router {
+func NewRouter(authHandler *handler.AuthHandler, categoryHandler *handler.CategoryHandler, authMiddleware *middleware.AuthMiddleware) *Router {
 	// Set Gin mode
 	gin.SetMode(gin.ReleaseMode) // Change to gin.DebugMode for development
 
 	return &Router{
-		engine:         gin.New(),
-		authHandler:    authHandler,
-		authMiddleware: authMiddleware,
+		engine:          gin.New(),
+		authHandler:     authHandler,
+		categoryHandler: categoryHandler,
+		authMiddleware:  authMiddleware,
 	}
 }
 
 func (r *Router) Setup() *gin.Engine {
-	// Add default middleware
-	r.engine.Use(gin.Logger())
+	// Add custom logger middleware (replaces default gin.Logger)
+	r.engine.Use(middleware.Logger())
 	r.engine.Use(gin.Recovery())
 
 	// Health check
@@ -50,6 +52,23 @@ func (r *Router) Setup() *gin.Engine {
 	protectedRoutes.Use(r.authMiddleware.Authenticate())
 	{
 		protectedRoutes.GET("/profile", r.authHandler.GetProfile)
+	}
+
+	// Category routes (protected - only admin can create/update/delete)
+	categoryRoutes := api.Group("/categories")
+	{
+		// Public routes - anyone can view categories
+		categoryRoutes.GET("", r.categoryHandler.GetAll)
+		categoryRoutes.GET("/:id", r.categoryHandler.GetByID)
+
+		// Admin only routes
+		adminCategoryRoutes := categoryRoutes.Group("")
+		adminCategoryRoutes.Use(r.authMiddleware.Authenticate(), r.authMiddleware.RequireAdmin())
+		{
+			adminCategoryRoutes.POST("", r.categoryHandler.Create)
+			adminCategoryRoutes.PUT("/:id", r.categoryHandler.Update)
+			adminCategoryRoutes.DELETE("/:id", r.categoryHandler.Delete)
+		}
 	}
 
 	return r.engine

@@ -13,6 +13,7 @@ type Config struct {
 	JWT      JWTConfig
 	Server   ServerConfig
 	App      AppConfig
+	Logger   LoggerConfig
 }
 
 type DatabaseConfig struct {
@@ -38,6 +39,14 @@ type AppConfig struct {
 	Name string
 }
 
+type LoggerConfig struct {
+	Level        string
+	Format       string
+	Output       string
+	FilePath     string
+	ReportCaller bool
+}
+
 func Load() (*Config, error) {
 	// Load .env file
 	if err := godotenv.Load(); err != nil {
@@ -45,6 +54,7 @@ func Load() (*Config, error) {
 	}
 
 	jwtExpire, _ := strconv.Atoi(getEnv("JWT_EXPIRE_HOURS", "24"))
+	logReportCaller, _ := strconv.ParseBool(getEnv("LOG_REPORT_CALLER", "false"))
 
 	config := &Config{
 		Database: DatabaseConfig{
@@ -65,6 +75,13 @@ func Load() (*Config, error) {
 		App: AppConfig{
 			Env:  getEnv("APP_ENV", "development"),
 			Name: getEnv("APP_NAME", "Library Golang API"),
+		},
+		Logger: LoggerConfig{
+			Level:        getEnv("LOG_LEVEL", "info"),
+			Format:       getEnv("LOG_FORMAT", "json"),
+			Output:       getEnv("LOG_OUTPUT", "stdout"),
+			FilePath:     getEnv("LOG_FILE_PATH", "logs/app.log"),
+			ReportCaller: logReportCaller,
 		},
 	}
 
