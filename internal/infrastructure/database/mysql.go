@@ -7,6 +7,7 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/rizkyalamsyah_dev/library-golang/config"
+	"github.com/rizkyalamsyah_dev/library-golang/internal/infrastructure/database/migrations"
 )
 
 func NewMySQL(cfg *config.Config) (*sql.DB, error) {
@@ -38,7 +39,8 @@ func NewMySQL(cfg *config.Config) (*sql.DB, error) {
 }
 
 func runMigrations(db *sql.DB) error {
-	query := `
+	// Create users table first (if not exists)
+	usersTableQuery := `
 	CREATE TABLE IF NOT EXISTS users (
 		id BIGINT AUTO_INCREMENT PRIMARY KEY,
 		name VARCHAR(255) NOT NULL,
@@ -52,9 +54,14 @@ func runMigrations(db *sql.DB) error {
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 	`
 
-	_, err := db.Exec(query)
+	_, err := db.Exec(usersTableQuery)
 	if err != nil {
-		return err
+		return fmt.Errorf("error creating users table: %w", err)
+	}
+
+	// Run all other migrations
+	if err := migrations.RunAll(db); err != nil {
+		return fmt.Errorf("error running migrations: %w", err)
 	}
 
 	fmt.Println("✅ Migrations executed successfully")
